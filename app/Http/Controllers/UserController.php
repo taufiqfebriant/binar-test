@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\IndexUserRequest;
 use App\Http\Requests\StoreUserRequest;
+use App\Http\Resources\UserCollection;
 use App\Mail\NewUserNotification;
 use App\Mail\UserCreated;
 use App\Models\User;
@@ -28,7 +29,7 @@ class UserController extends Controller
 
         $users = $query->withCount('orders')->paginate(10);
 
-        return response()->json($users);
+        return new UserCollection($users);
     }
 
     public function store(StoreUserRequest $request)
