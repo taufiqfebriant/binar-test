@@ -1,5 +1,6 @@
 <?php
 
+use App\UserRole;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->string('name');
-            $table->enum('role', ['user', 'manager', 'administrator'])->default('user');
+            $table->enum('role', UserRole::cases())->default(UserRole::USER->value);
             $table->boolean('active')->default(true);
             // $table->timestamp('email_verified_at')->nullable();
             $table->timestamp('created_at')->nullable();
