@@ -1,0 +1,319 @@
+{
+  "info": {
+    "_postman_id": "07d65c64-889b-42c6-a73c-088eb087ed9f",
+    "name": "Binar Test",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47840294"
+  },
+  "item": [
+    {
+      "name": "CSRF Cookie",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/sanctum/csrf-cookie",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "sanctum",
+            "csrf-cookie"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "",
+              "if (response.token) {",
+              "    pm.collectionVariables.set(\"token\", response.token);",
+              "    console.log(\"Token saved to collection variable:\", response.token);",
+              "} else {",
+              "    console.log(\"Token not found in response\");",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"admin@test.com\",\n    \"password\": \"password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/login",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"johndoe@test.com\",\n    \"password\": \"password\",\n    \"name\": \"John Doe\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/users",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Referer",
+            "value": "{{baseURL}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/api/users",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": null,
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": null,
+              "disabled": true
+            },
+            {
+              "key": "sortBy",
+              "value": null,
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/logout",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "/**",
+          " * Postman Pre-Request script to append CSRF token in header for POST requests in Laravel",
+          " * Sanctum authenticated SPA. Requires active environment with {{url}} variable defined",
+          " * for main app domain.",
+          " *",
+          " * Postman Interceptor allows appending cookies from browser, but Laravel CSRF middleware",
+          " * only validates CSRF in headers or in _token form field, not in cookies. Axios automatically",
+          " * appends the CSRF from cookie to headers, but Postman cannot access intercepted cookies",
+          " * and use them, so we have to do one pre-request to get the CSRF token, store it",
+          " * in environment so it can be reused, and then append it to headers.",
+          " */",
+          "",
+          "// Query CSRF token and append it before request is made",
+          "if (pm.request.method !== 'GET') {",
+          "    // If we already have a CSRF token in the environment, use it",
+          "    if (pm.collectionVariables.get('xsrfToken')) {",
+          "        pm.request.headers.upsert({",
+          "            key: 'x-xsrf-token',",
+          "            value: pm.collectionVariables.get('xsrfToken'),",
+          "        });",
+          "    } else {",
+          "        // Define CSRF request URL",
+          "        let csrfRequestUrl = pm.collectionVariables.get('baseURL') + '/sanctum/csrf-cookie';",
+          "",
+          "        // Perform the CSRF request",
+          "        pm.sendRequest(csrfRequestUrl, (error, response) => {",
+          "            if (error) {",
+          "                console.error('Error fetching CSRF token:', error);",
+          "                return;",
+          "            }",
+          "",
+          "            if (response.code !== 204) {",
+          "                console.error('Unexpected response code:', response.code);",
+          "                return;",
+          "            }",
+          "                ",
+          "",
+          "            // Find the XSRF-TOKEN cookie from response headers",
+          "            let xsrfCookieHeader = response.headers.find(header =>",
+          "                header.key.toLowerCase() === 'set-cookie' &&",
+          "                header.value.includes('XSRF-TOKEN')",
+          "            );",
+          "",
+          "            if (xsrfCookieHeader) {",
+          "                let xsrfToken = decodeURIComponent(xsrfCookieHeader.value.split(';')[0].split('=')[1]).replace(\"=\", '');",
+          "",
+          "                // Set CSRF token in headers for request",
+          "                pm.request.headers.upsert({",
+          "                    key: 'x-xsrf-token',",
+          "                    value: xsrfToken,",
+          "                });",
+          "",
+          "                // Store token in environment for reuse",
+          "                pm.collectionVariables.set('xsrfToken', xsrfToken);",
+          "                console.log(\"Decoded XSRF Token:\", xsrfToken);",
+          "",
+          "            } else {",
+          "                console.error('XSRF-TOKEN not found in response headers.');",
+          "            }",
+          "        });",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "// Find the XSRF-TOKEN cookie from response headers",
+          "let xsrfCookieHeader = pm.response.headers.find(header =>",
+          "    header.key.toLowerCase() === 'set-cookie' &&",
+          "    header.value.includes('XSRF-TOKEN')",
+          ");",
+          "",
+          "if (xsrfCookieHeader) {",
+          "    let xsrfToken = decodeURIComponent(xsrfCookieHeader.value.split(';')[0].split('=')[1]).replace(\"=\", '');",
+          "",
+          "    // Set CSRF token in headers for request",
+          "    pm.request.headers.upsert({",
+          "        key: 'x-xsrf-token',",
+          "        value: xsrfToken,",
+          "    });",
+          "",
+          "    // Store token in environment for reuse",
+          "    pm.collectionVariables.set('xsrfToken', xsrfToken);",
+          "    console.log(\"Decoded XSRF Token:\", xsrfToken);",
+          "",
+          "} else {",
+          "    console.log('XSRF-TOKEN not found in response headers.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
