@@ -1,59 +1,119 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Binar Test
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel REST API application with user management functionality.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12
+- PHP 8.5
+- PostgreSQL (via Laravel Sail)
+- Laravel Sanctum (API authentication)
+- Pest (testing)
+- Mailpit (local mail testing)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## System Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Docker & Docker Compose
+- Composer
+- PHP 8.5+
+- Bun
 
-## Learning Laravel
+## Features
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Create User API** - Register new users with email validation, sends notification emails to both the new user and administrator
+- **Get Users API** - Retrieve paginated list of active users with search, sorting, and role-based authorization
+- **Role-based Authorization** - Three roles: Administrator, Manager, and User with different edit permissions
+- **Order Tracking** - Includes `orders_count` and `can_edit` fields in user listing
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## API Endpoints
 
-## Laravel Sponsors
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/users` | Create a new user |
+| GET | `/api/users` | List users (supports search, sort, pagination) |
+| POST | `/login` | User login |
+| POST | `/logout` | User logout |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Get Users API Parameters
 
-### Premium Partners
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| search | string | Optional - search by name or email |
+| page | integer | Optional - page number, default: 1 |
+| sortBy | string | Optional - sort by `name`, `email`, or `created_at` |
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Postman Collection
 
-## Contributing
+Import `Binar Test.postman_collection.json` into Postman.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Setup:**
+1. Import the collection
+2. Create/edit environment with variable:
+   - `baseURL`: `https://binar-test-main-uobkzr.laravel.cloud` (production) or `http://localhost` (local)
+3. Default login credentials: `admin@test.com` / `password`
 
-## Code of Conduct
+## Production URL
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Production**: https://binar-test-main-uobkzr.laravel.cloud
 
-## Security Vulnerabilities
+## Run Locally
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 1. Install Dependencies
 
-## License
+```bash
+composer install
+vendor/bin/sail bun install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 2. Build Assets
+
+```bash
+vendor/bin/sail bun run build
+```
+
+### 3. Environment Setup
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Generate application key:
+
+```bash
+vendor/bin/sail artisan key:generate
+```
+
+### 4. Start Sail Services
+
+```bash
+vendor/bin/sail up -d
+```
+
+### 5. Run Migrations & Seeders
+
+```bash
+vendor/bin/sail artisan migrate:fresh --seed
+```
+
+### 6. Run Tests
+
+```bash
+vendor/bin/sail artisan test
+```
+
+## Mail Testing
+
+Mailpit is configured for local mail testing. Access the mail UI at:
+
+- **URL**: http://localhost:8025
+
+All outgoing emails (new user notifications, admin notifications) can be viewed there during development.
+
+## Default Credentials
+
+| Role | Email | Password |
+|------|-------|----------|
+| Administrator | admin@test.com | password |
+| Manager | manager@test.com | password |
